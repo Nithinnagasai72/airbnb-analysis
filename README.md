@@ -4,12 +4,14 @@ End-to-end data analysis project on NYC Airbnb listings: raw data is cleaned and
 
 ## Objective
 
-Analyze Airbnb listings data to understand pricing trends, availability patterns, and the key factors that drive listing prices — and turn that into a dashboard a host or analyst could actually use to benchmark pricing.
+**Business question:** Which factor drives Airbnb pricing more in NYC — location, room type, or stay length?
+
+This project answers that question end-to-end: raw listings data is cleaned and analyzed in PostgreSQL, then visualized in Power BI to directly compare how much each factor actually moves the average nightly price.
 
 ## Tools Used
 
 - **SQL (PostgreSQL)** — data cleaning and business-question queries, including window functions and CTEs
-- **Power BI** — interactive dashboard with KPI cards, a metric selector, and drill-through
+- **Power BI** — interactive dashboard with KPI cards and DAX measures (including a pre-aggregated summary table with `RANKX`-based rankings)
 
 ## Project Structure
 
@@ -24,8 +26,8 @@ airbnb_analysis/
 ├── powerbi/
 │   └── airbnb_analysis.pbix       # Power BI dashboard
 ├── screenshots/
-│   ├── power_bi dashboard/        # Dashboard export
-│   └── sql_queries_analysis_otput/ # Query results from pgAdmin
+│   ├── power_bi_dashboard/        # Dashboard export
+│   └── sql_queries_analysis_output/ # Query results from pgAdmin
 └── README.md
 ```
 
@@ -65,21 +67,24 @@ NYC Airbnb listings data covering **225 distinct neighbourhoods**. The raw file 
 
 ## Key Insights
 
-- **Supply is concentrated**: across 225 neighbourhoods, Bedford-Stuyvesant (7,937 listings) and Williamsburg (7,775) lead by a wide margin over the next-largest markets like Harlem (5,466) and Bushwick (4,982).
-- **Hotel Room is the priciest category**, averaging $668/night, versus ~$625/night for Private Room and Entire Home/Apt — a smaller gap than expected between the "budget" and "premium" room types.
-- **Stay length barely moves price**: short-, medium-, and long-stay listings average $627, $623, and $619/night respectively, suggesting minimum-night requirements aren't a major pricing lever.
+- **Location is the dominant price driver.** Among neighbourhoods with a reliable sample size (30+ listings), average price ranges from ~$472 (Randall Manor) to ~$743 (Morris Heights) — a swing of about **$270**.
+- **Room type has a much smaller effect.** Hotel Room averages $668/night versus ~$625/night for Private Room and Entire Home/Apt — a range of only about **$43**.
+- **Stay length barely moves price at all.** Short-, medium-, and long-stay listings average $627, $623, and $619/night respectively — a range of just **$7**, suggesting minimum-night requirements aren't a meaningful pricing lever.
+- **Bottom line:** location swings price roughly **6x more than room type** and **38x more than stay length** — where a listing is matters far more than what kind of space it is or how long guests stay.
 - **Portfolio-wide average price is $625.30/night** across the dataset.
+
+Note: extreme neighbourhoods with very few listings (e.g. a single listing at $1,042/night) were excluded from the location comparison, since an average of 1–4 listings isn't a reliable price signal. Only neighbourhoods with 30+ listings were used for the highest/lowest price comparison above.
 
 ## Power BI Dashboard
 
-![Airbnb Dashboard](screenshots/power_bi%20dashboard/dashboard.png)
+![Airbnb Dashboard](screenshots/power_bi_dashboard/dashboard.png)
 
-The dashboard (single page) includes:
-- **Count of listings by neighbourhood** — top 6 neighbourhoods by supply
-- **Avg price & total revenue by stay type** — short/medium/long stay comparison
+The dashboard (single page) is built entirely around the business question above:
+- **A business-question header** stating what the dashboard answers, before any chart
+- **Bottom 5 Lowest-Priced Neighbourhoods** and **Top 5 Highest-Priced Neighbourhoods** — both filtered to neighbourhoods with 30+ listings, using a small pre-aggregated summary table and DAX `RANKX` ranking columns
 - **Avg price by room type** — bar chart across the four room types
-- **KPI cards** for average price and total listings, with a metric-selector field parameter to toggle the summary metric
-- **An insights panel** summarizing the three takeaways above directly on the dashboard
+- **AVG PRICE KPI card** — portfolio-wide benchmark
+- **An insights panel** stating the single headline finding: location vs. room type vs. stay length, with the exact dollar ranges
 
 ## How to Reproduce
 
@@ -88,9 +93,10 @@ The dashboard (single page) includes:
 3. Run `sql/analysis_queries.sql` and `sql/advanced_queries.sql` to reproduce the analysis
 4. Open `powerbi/airbnb_analysis.pbix` in Power BI Desktop, point the data source at your PostgreSQL database, and refresh
 
-## Planned Dashboard Enhancements
+## Possible Next Steps
 
-The current dashboard covers listing counts, room-type pricing, and stay-type pricing. `dashboard-improvement-guide.md` (repo root) lays out the next iteration: a de-duplicated Total Listings measure, a price-distribution histogram, a top-priced-neighbourhoods chart, an occupancy-rate view, and dynamic (auto-updating) insight text driven by DAX instead of hardcoded copy.
+- Layer in occupancy/demand data (already covered in `sql/dashboard_insight_queries.sql`) to also answer "where should a new host list," not just "how should they price."
+- Add a price-distribution histogram to complement the neighbourhood comparison.
 
 ## Author
 
