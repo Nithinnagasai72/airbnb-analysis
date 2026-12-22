@@ -17,3 +17,17 @@ Thumbs.db
 resume-bullets.md
 
 dashboard-improvement-guide.md
+
+# Raw data (too big for GitHub)
+data/
+
+# dbt generated folders
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Secrets - never commit
+profiles.yml
+*.p8
+*.pem
+venv/

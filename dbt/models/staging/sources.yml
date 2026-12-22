@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: raw
+    database: AIRBNB
+    schema: RAW
+    tables:
+     - name: listings
